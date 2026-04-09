@@ -178,16 +178,16 @@ header h1 {
 }
 
 /* ── Formula area ────────────────────────────────────────────────────────── */
-#formula-area { margin-bottom: 0.8rem; }
+#formula-area,
+#molarmass-area { margin-bottom: 0.8rem; }
 
-#formula-toggle {
+#formula-toggle,
+#molarmass-toggle {
   display: inline-flex;
   align-items: center;
   min-height: 38px;
   background: none;
-  border: 1px dashed #d97706;
   border-radius: 8px;
-  color: #b45309;
   font-size: 0.875rem;
   font-family: inherit;
   padding: 0.35rem 0.85rem;
@@ -195,17 +195,39 @@ header h1 {
   transition: background 0.15s;
   -webkit-tap-highlight-color: transparent;
 }
+
+#formula-toggle {
+  border: 1px dashed #d97706;
+  color: #b45309;
+}
 #formula-toggle:hover,
 #formula-toggle:focus-visible { background: #fef3c7; outline: none; }
+
+#molarmass-toggle {
+  border: 1px dashed #0284c7;
+  color: #0369a1;
+}
+#molarmass-toggle:hover,
+#molarmass-toggle:focus-visible { background: #e0f2fe; outline: none; }
+
+#formula-hint,
+#molarmass-hint {
+  border-radius: 8px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.9rem;
+  margin-top: 0.4rem;
+}
 
 #formula-hint {
   background: #fefce8;
   border: 1px solid #fef08a;
-  border-radius: 8px;
-  padding: 0.5rem 0.85rem;
-  font-size: 0.9rem;
   color: #713f12;
-  margin-top: 0.4rem;
+}
+
+#molarmass-hint {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0c4a6e;
 }
 
 /* ── Question ────────────────────────────────────────────────────────────── */

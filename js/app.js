@@ -18,6 +18,7 @@ const App = (function () {
     $('next-task-btn').addEventListener('click', handleNextTask);
     $('restart-btn').addEventListener('click', renderModuleSelection);
     $('formula-toggle').addEventListener('click', revealFormula);
+    $('molarmass-toggle').addEventListener('click', revealMolarMass);
 
     QuizEngine.on('onTick', renderTimer);
     QuizEngine.on('onTimeUp', handleTimeUp);
@@ -83,6 +84,15 @@ const App = (function () {
     $('formula-hint').textContent  = `Vzorec: ${task.formula}`;
     $('formula-hint').classList.add('hidden');
     $('formula-toggle').classList.remove('hidden');
+
+    if (task.hint) {
+      $('molarmass-hint').textContent = task.hint;
+      $('molarmass-hint').classList.add('hidden');
+      $('molarmass-toggle').classList.remove('hidden');
+      $('molarmass-area').classList.remove('hidden');
+    } else {
+      $('molarmass-area').classList.add('hidden');
+    }
     $('question-text').textContent = task.question;
     $('unit-display').textContent  = task.unit;
 
@@ -99,6 +109,11 @@ const App = (function () {
   function revealFormula() {
     $('formula-toggle').classList.add('hidden');
     $('formula-hint').classList.remove('hidden');
+  }
+
+  function revealMolarMass() {
+    $('molarmass-toggle').classList.add('hidden');
+    $('molarmass-hint').classList.remove('hidden');
   }
 
   // ── Answer handling ────────────────────────────────────────────────────────

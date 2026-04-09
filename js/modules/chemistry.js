@@ -215,7 +215,8 @@
     const mEl      = Ar[sym] * n;
     const w        = roundTo((mEl / c.M) * 100, 2);
     return {
-      question: `Vypočítej hmotnostní zlomek (v %) prvku ${sym} ve sloučenině ${c.formula} (${c.name}). M(${c.formula}) = ${c.M} g/mol`,
+      question: `Vypočítej hmotnostní zlomek (v %) prvku ${sym} ve sloučenině ${c.formula} (${c.name}).`,
+      hint: `M(${c.formula}) = ${c.M} g/mol`,
       unit: '%',
       answer: w,
       formula: 'w(X) = m(X) / M · 100 %',
@@ -238,7 +239,8 @@
     const mCpd     = roundTo(k * c.M, 5);
     const mElRes   = roundTo(k * mEl, 5);
     return {
-      question: `Kolik gramů prvku ${sym} je obsaženo v ${mCpd} g sloučeniny ${c.formula} (${c.name})? M(${c.formula}) = ${c.M} g/mol`,
+      question: `Kolik gramů prvku ${sym} je obsaženo v ${mCpd} g sloučeniny ${c.formula} (${c.name})?`,
+      hint: `M(${c.formula}) = ${c.M} g/mol`,
       unit: 'g',
       answer: mElRes,
       formula: 'm(X) = w(X) · m(sloučeniny)',
@@ -261,7 +263,8 @@
     const mElGiven = roundTo(k * mEl, 2);
     const mCpdRes  = roundTo(k * c.M, 2);
     return {
-      question: `Jaká hmotnost sloučeniny ${c.formula} (${c.name}) obsahuje ${mElGiven} g prvku ${sym}? M(${c.formula}) = ${c.M} g/mol`,
+      question: `Jaká hmotnost sloučeniny ${c.formula} (${c.name}) obsahuje ${mElGiven} g prvku ${sym}?`,
+      hint: `M(${c.formula}) = ${c.M} g/mol`,
       unit: 'g',
       answer: mCpdRes,
       formula: 'm(sloučeniny) = m(X) / w(X)',
