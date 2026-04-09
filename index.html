@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Výuková Aplikace — Chemie</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <h1>🧪 Výuková Aplikace</h1>
+    <div id="score-display">
+      Správně: <span id="score">0</span>&thinsp;/&thinsp;<span id="total">0</span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── Module selection ─────────────────────────────── -->
+    <div id="module-selection">
+      <h2 style="margin-bottom:1rem;color:#1e40af;">Vyberte téma</h2>
+      <div id="module-list"></div>
+    </div>
+
+    <!-- ── Quiz screen ──────────────────────────────────── -->
+    <div id="quiz-screen" class="hidden">
+      <div class="quiz-card">
+
+        <!-- Timer -->
+        <div id="timer-bar"><div id="timer-fill" class="timer-ok" style="width:100%"></div></div>
+        <div id="timer-display">2:00</div>
+
+        <!-- Task metadata -->
+        <div id="task-info">Úkol 1 / 10</div>
+
+        <!-- Formula hint (hidden until user clicks) -->
+        <div id="formula-area">
+          <button id="formula-toggle">💡 Napověz vzorec</button>
+          <div id="formula-hint" class="hidden"></div>
+        </div>
+
+        <!-- Question -->
+        <div id="question-text"></div>
+
+        <!-- Answer input -->
+        <div id="answer-area">
+          <input type="number" id="answer-input" placeholder="Vaše odpověď" step="any" />
+          <span id="unit-display"></span>
+          <button id="submit-btn">Ověřit</button>
+        </div>
+        <div id="error-msg"></div>
+
+        <!-- Feedback -->
+        <div id="feedback" class="hidden">
+          <div id="feedback-message"></div>
+          <div id="feedback-actions">
+            <button id="try-again-btn">🔄 Zkusit znovu</button>
+            <button id="show-steps-btn">📖 Zobrazit postup</button>
+            <button id="next-task-btn" class="hidden">➡️ Další úkol</button>
+          </div>
+          <div id="steps-display" class="hidden"></div>
+        </div>
+
+      </div><!-- /.quiz-card -->
+    </div><!-- /#quiz-screen -->
+
+    <!-- ── Results screen ───────────────────────────────── -->
+    <div id="results-screen" class="hidden">
+      <h2>🏁 Výsledky</h2>
+      <div class="results-score"><span id="final-score">0</span>&thinsp;/&thinsp;<span id="final-total">0</span></div>
+      <div class="results-label">správných odpovědí (na první pokus)</div>
+      <div class="results-pct"><span id="final-pct">0 %</span> úspěšnost</div>
+      <button id="restart-btn">🔁 Zpět na výběr tématu</button>
+    </div>
+
+  </main>
+</div>
+
+<!-- Scripts — load order matters: modules.js → engine.js → chemistry.js → app.js -->
+<script src="js/modules.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/modules/chemistry.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

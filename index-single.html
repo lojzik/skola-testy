@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Výuková Aplikace — Chemie</title>
+  <style>
+/* ── Reset & base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --clr-bg:        #f0f4f8;
+  --clr-surface:   #ffffff;
+  --clr-border:    #e2e8f0;
+  --clr-text:      #1e293b;
+  --clr-muted:     #64748b;
+  --clr-primary:   #2563eb;
+  --clr-primary-d: #1d4ed8;
+  --clr-success:   #16a34a;
+  --clr-success-d: #15803d;
+  --clr-danger:    #dc2626;
+  --radius:        10px;
+  --shadow:        0 1px 4px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.06);
+  /* minimum touch target */
+  --touch: 48px;
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--clr-bg);
+  color: var(--clr-text);
+  min-height: 100vh;
+  /* prevent layout shift from scrollbar */
+  overflow-y: scroll;
+}
+
+/* ── App wrapper ─────────────────────────────────────────────────────────── */
+#app {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 2rem;
+}
+
+@media (min-width: 480px) {
+  #app { padding: 1rem 1.25rem 2.5rem; }
+}
+@media (min-width: 700px) {
+  #app { padding: 1.25rem 0 3rem; }
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0 0.75rem;
+  border-bottom: 2px solid var(--clr-border);
+  margin-bottom: 1.25rem;
+}
+
+header h1 {
+  font-size: clamp(1.05rem, 4vw, 1.35rem);
+  color: #1e40af;
+  white-space: nowrap;
+}
+
+#score-display {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1d4ed8;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── Card ────────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--clr-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ── Module selection ────────────────────────────────────────────────────── */
+#module-selection h2 {
+  font-size: 1.1rem;
+  color: #1e40af;
+  margin-bottom: 0.9rem;
+}
+
+.module-card {
+  composes: card;
+  background: var(--clr-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1rem 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.module-card h3 {
+  font-size: 1rem;
+  color: #1e40af;
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.submodule-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0.55rem 1rem;
+  margin-bottom: 0.4rem;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  color: #1d4ed8;
+  font-size: 0.95rem;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.submodule-btn:hover,
+.submodule-btn:focus-visible { background: #dbeafe; border-color: #93c5fd; }
+
+.submodule-btn.all-btn {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #15803d;
+  margin-top: 0.3rem;
+}
+.submodule-btn.all-btn:hover,
+.submodule-btn.all-btn:focus-visible { background: #dcfce7; border-color: #86efac; }
+
+/* ── Quiz card ───────────────────────────────────────────────────────────── */
+.quiz-card {
+  background: var(--clr-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1rem;
+}
+
+@media (min-width: 480px) {
+  .quiz-card { padding: 1.35rem 1.5rem; }
+}
+
+/* ── Timer ───────────────────────────────────────────────────────────────── */
+#timer-bar {
+  height: 7px;
+  background: var(--clr-border);
+  border-radius: 4px;
+  margin-bottom: 0.3rem;
+  overflow: hidden;
+}
+#timer-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.9s linear, background-color 0.5s;
+}
+.timer-ok   { background: #22c55e; }
+.timer-warn { background: #f59e0b; }
+.timer-low  { background: var(--clr-danger); }
+
+#timer-display {
+  text-align: right;
+  font-size: 0.78rem;
+  color: var(--clr-muted);
+  margin-bottom: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Task info ───────────────────────────────────────────────────────────── */
+#task-info {
+  font-size: 0.8rem;
+  color: var(--clr-muted);
+  margin-bottom: 0.6rem;
+}
+
+/* ── Formula area ────────────────────────────────────────────────────────── */
+#formula-area { margin-bottom: 0.8rem; }
+
+#formula-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  background: none;
+  border: 1px dashed #d97706;
+  border-radius: 8px;
+  color: #b45309;
+  font-size: 0.875rem;
+  font-family: inherit;
+  padding: 0.35rem 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+#formula-toggle:hover,
+#formula-toggle:focus-visible { background: #fef3c7; outline: none; }
+
+#formula-hint {
+  background: #fefce8;
+  border: 1px solid #fef08a;
+  border-radius: 8px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.9rem;
+  color: #713f12;
+  margin-top: 0.4rem;
+}
+
+/* ── Question ────────────────────────────────────────────────────────────── */
+#question-text {
+  font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+  line-height: 1.7;
+  margin-bottom: 1.1rem;
+  padding: 0.85rem 1rem;
+  background: #f8fafc;
+  border-radius: 8px;
+  border-left: 3px solid var(--clr-primary);
+}
+
+/* ── Answer area ─────────────────────────────────────────────────────────── */
+#answer-area {
+  display: grid;
+  /* [input] [unit] [button] on wide; [input unit] / [button] on narrow */
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "input unit"
+    "btn   btn";
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+@media (min-width: 440px) {
+  #answer-area {
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas: "input unit btn";
+  }
+}
+
+#answer-input {
+  grid-area: input;
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0.6rem 0.9rem;
+  border: 2px solid #cbd5e1;
+  border-radius: 8px;
+  /* 16px prevents iOS auto-zoom */
+  font-size: 1rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+  /* remove native number spinner on mobile */
+  -moz-appearance: textfield;
+}
+#answer-input::-webkit-inner-spin-button,
+#answer-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+#answer-input:focus { border-color: var(--clr-primary); }
+
+#unit-display {
+  grid-area: unit;
+  font-size: 0.9rem;
+  color: #475569;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#submit-btn {
+  grid-area: btn;
+  width: 100%;
+  min-height: var(--touch);
+  background: var(--clr-primary);
+  color: white;
+  font-weight: 700;
+  font-size: 1rem;
+  font-family: inherit;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+#submit-btn:hover,
+#submit-btn:focus-visible { background: var(--clr-primary-d); }
+
+/* ── Error ───────────────────────────────────────────────────────────────── */
+#error-msg {
+  color: var(--clr-danger);
+  font-size: 0.83rem;
+  min-height: 1.2em;
+  margin-bottom: 0.2rem;
+}
+
+/* ── Feedback ────────────────────────────────────────────────────────────── */
+#feedback {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  background: #f8fafc;
+  border-radius: var(--radius);
+  border: 1px solid var(--clr-border);
+}
+
+#feedback-message {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.7rem;
+}
+.feedback-correct { color: var(--clr-success); }
+.feedback-wrong   { color: var(--clr-danger);  }
+
+#feedback-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+@media (min-width: 400px) {
+  #feedback-actions { flex-direction: row; flex-wrap: wrap; }
+}
+
+#feedback-actions button {
+  min-height: var(--touch);
+  padding: 0 1.1rem;
+  font-size: 0.92rem;
+  font-family: inherit;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* on mobile each button is full-width */
+@media (max-width: 399px) {
+  #feedback-actions button { width: 100%; }
+}
+
+#try-again-btn  { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+#try-again-btn:hover  { background: #e5e7eb; }
+
+#show-steps-btn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+#show-steps-btn:hover { background: #fde68a; }
+
+#next-task-btn  { background: var(--clr-success); color: white; font-weight: 700; border: none; }
+#next-task-btn:hover  { background: var(--clr-success-d); }
+
+/* ── Steps ───────────────────────────────────────────────────────────────── */
+#steps-display {
+  margin-top: 0.9rem;
+  padding: 0.75rem 1rem;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid var(--clr-border);
+  font-size: 0.9rem;
+}
+#steps-display ol {
+  margin: 0.4rem 0 0.75rem 1.4rem;
+}
+#steps-display li {
+  margin-bottom: 0.35rem;
+  line-height: 1.55;
+}
+#steps-display .result-line {
+  font-weight: 700;
+  color: #1d4ed8;
+  padding-top: 0.25rem;
+}
+
+/* ── Results ─────────────────────────────────────────────────────────────── */
+#results-screen {
+  background: var(--clr-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+
+@media (min-width: 480px) {
+  #results-screen { padding: 2.5rem 2rem; }
+}
+
+#results-screen h2  { font-size: 1.4rem; color: #1e40af; margin-bottom: 1rem; }
+.results-score      { font-size: clamp(2.5rem, 10vw, 3.5rem); font-weight: 800; color: #1e40af; line-height: 1; }
+.results-label      { font-size: 0.95rem; color: var(--clr-muted); margin: 0.4rem 0 1rem; }
+.results-pct        { font-size: 1.15rem; color: #374151; font-weight: 600; margin-bottom: 1.75rem; }
+
+#restart-btn {
+  min-height: var(--touch);
+  padding: 0 2.25rem;
+  background: var(--clr-primary);
+  color: white;
+  font-weight: 700;
+  font-size: 1rem;
+  font-family: inherit;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+#restart-btn:hover { background: var(--clr-primary-d); }
+
+/* ── Utility ─────────────────────────────────────────────────────────────── */
+.hidden { display: none !important; }
+
+
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <h1>🧪 Výuková Aplikace</h1>
+    <div id="score-display">
+      Správně: <span id="score">0</span>&thinsp;/&thinsp;<span id="total">0</span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── Module selection ─────────────────────────────── -->
+    <div id="module-selection">
+      <h2 style="margin-bottom:1rem;color:#1e40af;">Vyberte téma</h2>
+      <div id="module-list"></div>
+    </div>
+
+    <!-- ── Quiz screen ──────────────────────────────────── -->
+    <div id="quiz-screen" class="hidden">
+      <div class="quiz-card">
+
+        <!-- Timer -->
+        <div id="timer-bar"><div id="timer-fill" class="timer-ok" style="width:100%"></div></div>
+        <div id="timer-display">2:00</div>
+
+        <!-- Task metadata -->
+        <div id="task-info">Úkol 1 / 10</div>
+
+        <!-- Formula hint (hidden until user clicks) -->
+        <div id="formula-area">
+          <button id="formula-toggle">💡 Napověz vzorec</button>
+          <div id="formula-hint" class="hidden"></div>
+        </div>
+
+        <!-- Question -->
+        <div id="question-text"></div>
+
+        <!-- Answer input -->
+        <div id="answer-area">
+          <input type="number" id="answer-input" placeholder="Vaše odpověď" step="any" />
+          <span id="unit-display"></span>
+          <button id="submit-btn">Ověřit</button>
+        </div>
+        <div id="error-msg"></div>
+
+        <!-- Feedback -->
+        <div id="feedback" class="hidden">
+          <div id="feedback-message"></div>
+          <div id="feedback-actions">
+            <button id="try-again-btn">🔄 Zkusit znovu</button>
+            <button id="show-steps-btn">📖 Zobrazit postup</button>
+            <button id="next-task-btn" class="hidden">➡️ Další úkol</button>
+          </div>
+          <div id="steps-display" class="hidden"></div>
+        </div>
+
+      </div><!-- /.quiz-card -->
+    </div><!-- /#quiz-screen -->
+
+    <!-- ── Results screen ───────────────────────────────── -->
+    <div id="results-screen" class="hidden">
+      <h2>🏁 Výsledky</h2>
+      <div class="results-score"><span id="final-score">0</span>&thinsp;/&thinsp;<span id="final-total">0</span></div>
+      <div class="results-label">správných odpovědí (na první pokus)</div>
+      <div class="results-pct"><span id="final-pct">0 %</span> úspěšnost</div>
+      <button id="restart-btn">🔁 Zpět na výběr tématu</button>
+    </div>
+
+  </main>
+</div>
+
+<!-- Scripts — load order matters: modules.js → engine.js → chemistry.js → app.js -->
+<script>
+/* modules.js */
+/**
+ * AppModules — registry for quiz modules.
+ * Each module registers its submodules and task generators here.
+ */
+const AppModules = (function () {
+  const modules = [];
+
+  /**
+   * Register a module.
+   * @param {{ id: string, name: string, submodules: Array<{id:string, name:string, generators: Function[]}> }} mod
+   */
+  function register(mod) {
+    modules.push(mod);
+  }
+
+  /** @returns {typeof modules} */
+  function getAll() {
+    return modules;
+  }
+
+  return { register, getAll };
+})();
+
+/* engine.js */
+/**
+ * QuizEngine — manages task queue, timer, scoring and answer validation.
+ *
+ * Task object shape (produced by generator functions in modules):
+ * {
+ *   question : string,    // task text in Czech
+ *   unit     : string,    // unit of the expected answer (e.g. "mol/L")
+ *   answer   : number,    // correct numerical answer
+ *   formula  : string,    // formula hint shown above the question
+ *   steps    : string[]   // step-by-step solution
+ * }
+ */
+const QuizEngine = (function () {
+  const TASK_COUNT      = 10;
+  const TIMER_SECONDS   = 120;
+  const TOLERANCE_REL   = 0.01;   // 1 % relative tolerance
+  const TOLERANCE_ABS   = 0.005;  // absolute fallback when answer ≈ 0
+
+  let tasks        = [];
+  let currentIndex = 0;
+  let score        = 0;
+  let taskAttempted = false;  // true after the first submit for the current task
+  let timerInterval = null;
+  let timeLeft     = TIMER_SECONDS;
+  const callbacks  = {};
+
+  // ── Public API ─────────────────────────────────────────────────────────────
+
+  /**
+   * Generate a new set of tasks from the provided generator functions.
+   * Generators are cycled round-robin until TASK_COUNT tasks are built.
+   * @param {Function[]} generators
+   */
+  function generateTasks(generators) {
+    tasks = [];
+    for (let i = 0; i < TASK_COUNT; i++) {
+      tasks.push(generators[i % generators.length]());
+    }
+    currentIndex  = 0;
+    score         = 0;
+    taskAttempted = false;
+  }
+
+  /** @returns {object} current task object */
+  function currentTask() {
+    return tasks[currentIndex];
+  }
+
+  /** @returns {boolean} true when all tasks have been answered */
+  function isFinished() {
+    return currentIndex >= tasks.length;
+  }
+
+  /** Start (or restart) the countdown timer for the current task. */
+  function startTimer() {
+    stopTimer();
+    timeLeft = TIMER_SECONDS;
+    _fireTick();   // immediate display update
+    timerInterval = setInterval(() => {
+      timeLeft = Math.max(0, timeLeft - 1);
+      _fireTick();
+      if (timeLeft === 0) {
+        stopTimer();
+        if (callbacks.onTimeUp) callbacks.onTimeUp();
+      }
+    }, 1000);
+  }
+
+  /** Stop the timer without triggering onTimeUp. */
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  /**
+   * Validate the user's answer and update the score on the very first attempt.
+   * @param {number} userAnswer
+   * @returns {boolean} true if the answer is within tolerance
+   */
+  function submitAnswer(userAnswer) {
+    const isCorrect = _checkAnswer(userAnswer);
+    if (isCorrect && !taskAttempted) {
+      score++;
+    }
+    taskAttempted = true;
+    return isCorrect;
+  }
+
+  /** Advance to the next task and reset the attempt flag. */
+  function nextTask() {
+    currentIndex++;
+    taskAttempted = false;
+  }
+
+  /** @returns {{ score:number, current:number, total:number }} */
+  function getScore() {
+    return { score, current: currentIndex, total: tasks.length };
+  }
+
+  /**
+   * Register an event callback.
+   * @param {'onTick'|'onTimeUp'} event
+   * @param {Function} callback
+   *   onTick(timeLeft, total) — called every second
+   *   onTimeUp()              — called when the timer reaches 0
+   */
+  function on(event, callback) {
+    callbacks[event] = callback;
+  }
+
+  // ── Private helpers ────────────────────────────────────────────────────────
+
+  function _checkAnswer(userAnswer) {
+    const correct = currentTask().answer;
+    const diff    = Math.abs(userAnswer - correct);
+    const relErr  = Math.abs(correct) > 1e-9
+      ? diff / Math.abs(correct)
+      : diff;
+    return relErr <= TOLERANCE_REL || diff <= TOLERANCE_ABS;
+  }
+
+  function _fireTick() {
+    if (callbacks.onTick) callbacks.onTick(timeLeft, TIMER_SECONDS);
+  }
+
+  return { generateTasks, currentTask, isFinished, startTimer, stopTimer, submitAnswer, nextTask, getScore, on };
+})();
+
+/* chemistry.js */
+/**
+ * Chemistry module — chemical calculations for 8th-grade level.
+ *
+ * Three submodules:
+ *   1. Látková koncentrace (molar concentration)
+ *   2. Molární hmotnost (molar mass)
+ *   3. Hmotnost prvků ve sloučeninách (element mass in compounds)
+ */
+(function () {
+  'use strict';
+
+  // ── Atomic masses (standard for 8th grade, rounded) ──────────────────────
+  const Ar = {
+    H: 1, C: 12, N: 14, O: 16, F: 19,
+    Na: 23, Mg: 24, Al: 27, Si: 28, P: 31, S: 32, Cl: 35.5,
+    K: 39, Ca: 40, Fe: 56, Cu: 64, Zn: 65, Br: 80, Ag: 108, Ba: 137
+  };
+
+  // ── Compounds with element composition ───────────────────────────────────
+  const COMPOUNDS = [
+    { formula: 'H\u2082O',        name: 'voda',                   els: [['H',2],['O',1]] },
+    { formula: 'CO\u2082',        name: 'oxid uhli\u010dit\u00fd', els: [['C',1],['O',2]] },
+    { formula: 'NaCl',            name: 'chlorid sodn\u00fd',      els: [['Na',1],['Cl',1]] },
+    { formula: 'HCl',             name: 'chlorovodík',             els: [['H',1],['Cl',1]] },
+    { formula: 'NaOH',            name: 'hydroxid sodn\u00fd',     els: [['Na',1],['O',1],['H',1]] },
+    { formula: 'CaCO\u2083',      name: 'uhli\u010ditan v\u00e1penat\u00fd', els: [['Ca',1],['C',1],['O',3]] },
+    { formula: 'H\u2082SO\u2084', name: 'kyselina s\u00edrová',    els: [['H',2],['S',1],['O',4]] },
+    { formula: 'NH\u2083',        name: 'amoniak',                 els: [['N',1],['H',3]] },
+    { formula: 'MgO',             name: 'oxid ho\u0159e\u010dnat\u00fd', els: [['Mg',1],['O',1]] },
+    { formula: 'Al\u2082O\u2083', name: 'oxid hlinit\u00fd',       els: [['Al',2],['O',3]] },
+    { formula: 'KOH',             name: 'hydroxid draselný',       els: [['K',1],['O',1],['H',1]] },
+    { formula: 'HNO\u2083',       name: 'kyselina dusi\u010dná',   els: [['H',1],['N',1],['O',3]] },
+    { formula: 'Fe\u2082O\u2083', name: 'oxid \u017eelezit\u00fd',  els: [['Fe',2],['O',3]] },
+    { formula: 'CuO',             name: 'oxid m\u011b\u010fnat\u00fd', els: [['Cu',1],['O',1]] },
+    { formula: 'Ca(OH)\u2082',    name: 'hydroxid v\u00e1penat\u00fd', els: [['Ca',1],['O',2],['H',2]] },
+    { formula: 'ZnO',             name: 'oxid zine\u010dnat\u00fd', els: [['Zn',1],['O',1]] },
+  ];
+
+  // Pre-compute molar masses
+  COMPOUNDS.forEach(c => {
+    c.M = c.els.reduce((s, [sym, n]) => s + Ar[sym] * n, 0);
+  });
+
+  // ── Helper utilities ──────────────────────────────────────────────────────
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+  /**
+   * Random decimal in [min, max] with given step (rounded to avoid fp noise).
+   */
+  function randStep(min, max, step) {
+    const steps = Math.floor((max - min) / step);
+    return roundTo(min + randInt(0, steps) * step, 4);
+  }
+
+  function roundTo(value, decimals) {
+    const f = Math.pow(10, decimals);
+    return Math.round(value * f) / f;
+  }
+
+  /**
+   * Values whose denominator (in lowest terms) has ONLY factors 2 and 5.
+   * Dividing any terminating decimal by one of these always yields
+   * another terminating decimal (max 5 decimal places).
+   */
+  const NICE = [0.1, 0.2, 0.25, 0.4, 0.5, 0.8, 1.0, 1.25, 1.6, 2.0, 2.5];
+
+  /**
+   * "Nice" mole amounts (multiples of 0.5) — when multiplied or divided
+   * by molar masses (integers or x.5), the result always terminates.
+   */
+  const NICE_MOL = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0];
+
+  // ── 1. Látková koncentrace ────────────────────────────────────────────────
+
+  /** c = n / V  →  find c */
+  function genConcentrationC() {
+    // n has 1 decimal place; V from NICE → n/V always terminates
+    const n = randStep(0.1, 2.0, 0.1);
+    const V = pick(NICE);
+    const c = roundTo(n / V, 5);
+    return {
+      question: `Vypočítej látkovou koncentraci roztoku, který obsahuje ${n} mol látky v ${V} litrech roztoku.`,
+      unit: 'mol/L',
+      answer: c,
+      formula: 'c = n / V',
+      steps: [
+        'Vzorec: c = n / V',
+        `c = ${n} mol / ${V} L`,
+        `c = ${c} mol/L`,
+      ],
+    };
+  }
+
+  /** n = c · V  →  find n */
+  function genConcentrationN() {
+    // Both from NICE → product always terminates
+    const c = pick(NICE);
+    const V = pick(NICE);
+    const n = roundTo(c * V, 5);
+    return {
+      question: `Kolik molů látky je obsaženo v ${V} litrech roztoku o látkové koncentraci ${c} mol/L?`,
+      unit: 'mol',
+      answer: n,
+      formula: 'n = c · V',
+      steps: [
+        'Vzorec: n = c · V',
+        `n = ${c} mol/L · ${V} L`,
+        `n = ${n} mol`,
+      ],
+    };
+  }
+
+  /** V = n / c  →  find V */
+  function genConcentrationV() {
+    // n has 1 decimal place; c from NICE → n/c always terminates
+    const n = randStep(0.1, 2.0, 0.1);
+    const c = pick(NICE);
+    const V = roundTo(n / c, 5);
+    return {
+      question: `Jaký objem roztoku o látkové koncentraci ${c} mol/L obsahuje ${n} mol látky?`,
+      unit: 'L',
+      answer: V,
+      formula: 'V = n / c',
+      steps: [
+        'Vzorec: V = n / c',
+        `V = ${n} mol / ${c} mol/L`,
+        `V = ${V} L`,
+      ],
+    };
+  }
+
+  // ── 2. Molární hmotnost ───────────────────────────────────────────────────
+
+  /** M = Σ(Ar · počet)  →  find M from formula */
+  function genMolarMassM() {
+    const c = pick(COMPOUNDS);
+    const breakdown = c.els.map(([sym, n]) => `${n} × Ar(${sym}) = ${n} × ${Ar[sym]} = ${n * Ar[sym]} g/mol`);
+    const sumStr    = c.els.map(([sym, n]) => n * Ar[sym]).join(' + ');
+    return {
+      question: `Vypočítej molární hmotnost sloučeniny ${c.formula} (${c.name}).`,
+      unit: 'g/mol',
+      answer: c.M,
+      formula: 'M = Σ(Ar · počet atomů)',
+      steps: [
+        `M(${c.formula}) = ${c.els.map(([sym, n]) => `${n} × Ar(${sym})`).join(' + ')}`,
+        ...breakdown,
+        `M = ${sumStr} = ${c.M} g/mol`,
+      ],
+    };
+  }
+
+  /** m = M · n  →  find m */
+  function genMolarMassLittleM() {
+    const c = pick(COMPOUNDS);
+    const n = pick(NICE_MOL);
+    const m = roundTo(c.M * n, 5);
+    return {
+      question: `Jaká je hmotnost ${n} mol sloučeniny ${c.formula} (${c.name})? M(${c.formula}) = ${c.M} g/mol`,
+      unit: 'g',
+      answer: m,
+      formula: 'm = M · n',
+      steps: [
+        'Vzorec: m = M · n',
+        `m = ${c.M} g/mol · ${n} mol`,
+        `m = ${m} g`,
+      ],
+    };
+  }
+
+  /** n = m / M  →  find n */
+  function genMolarMassN() {
+    const c  = pick(COMPOUNDS);
+    const n  = pick(NICE_MOL);
+    const m  = roundTo(c.M * n, 5);  // derived so n = m/M is exact
+    return {
+      question: `Kolik molů tvoří ${m} g sloučeniny ${c.formula} (${c.name})? M(${c.formula}) = ${c.M} g/mol`,
+      unit: 'mol',
+      answer: n,
+      formula: 'n = m / M',
+      steps: [
+        'Vzorec: n = m / M',
+        `n = ${m} g / ${c.M} g/mol`,
+        `n = ${n} mol`,
+      ],
+    };
+  }
+
+  /** M = m / n  →  find M */
+  function genMolarMassMFromMN() {
+    const c  = pick(COMPOUNDS);
+    const n  = pick(NICE_MOL);
+    const m  = roundTo(c.M * n, 5);
+    return {
+      question: `Vypočítej molární hmotnost látky, jejíž vzorek o hmotnosti ${m} g tvoří ${n} mol.`,
+      unit: 'g/mol',
+      answer: c.M,
+      formula: 'M = m / n',
+      steps: [
+        'Vzorec: M = m / n',
+        `M = ${m} g / ${n} mol`,
+        `M = ${c.M} g/mol`,
+      ],
+    };
+  }
+
+  // ── 3. Hmotnost prvků ve sloučeninách ─────────────────────────────────────
+
+  /** w(X) = m(X v 1 mol) / M · 100 %  →  find w */
+  function genElementFraction() {
+    const c        = pick(COMPOUNDS);
+    const [sym, n] = pick(c.els);
+    const mEl      = Ar[sym] * n;
+    const w        = roundTo((mEl / c.M) * 100, 2);
+    return {
+      question: `Vypočítej hmotnostní zlomek (v %) prvku ${sym} ve sloučenině ${c.formula} (${c.name}). M(${c.formula}) = ${c.M} g/mol`,
+      unit: '%',
+      answer: w,
+      formula: 'w(X) = m(X) / M · 100 %',
+      steps: [
+        `Vzorec: w(${sym}) = m(${sym} v 1 mol) / M(${c.formula}) · 100 %`,
+        `m(${sym}) v 1 mol ${c.formula} = ${n} × ${Ar[sym]} = ${mEl} g/mol`,
+        `w(${sym}) = ${mEl} / ${c.M} · 100 % = ${w} %`,
+      ],
+    };
+  }
+
+  /** m(X) = w · m(sloučeniny)  →  find m(X) */
+  function genElementMassFromCompound() {
+    const c        = pick(COMPOUNDS);
+    const [sym, n] = pick(c.els);
+    const mEl      = Ar[sym] * n;
+    const w        = mEl / c.M;
+    // mCpd = k · M  →  m(X) = k · mEl  (always terminates, never periodic)
+    const k        = randInt(1, 8);
+    const mCpd     = roundTo(k * c.M, 5);
+    const mElRes   = roundTo(k * mEl, 5);
+    return {
+      question: `Kolik gramů prvku ${sym} je obsaženo v ${mCpd} g sloučeniny ${c.formula} (${c.name})? M(${c.formula}) = ${c.M} g/mol`,
+      unit: 'g',
+      answer: mElRes,
+      formula: 'm(X) = w(X) · m(sloučeniny)',
+      steps: [
+        `Hmotnostní zlomek: w(${sym}) = ${mEl} / ${c.M} = ${roundTo(w, 5)}`,
+        `Vzorec: m(${sym}) = w(${sym}) · m(${c.formula})`,
+        `m(${sym}) = ${roundTo(w, 5)} · ${mCpd} g = ${mElRes} g`,
+      ],
+    };
+  }
+
+  /** m(sloučeniny) = m(X) / w(X)  →  find m(sloučeniny) */
+  function genCompoundMassFromElement() {
+    const c        = pick(COMPOUNDS);
+    const [sym, n] = pick(c.els);
+    const mEl      = Ar[sym] * n;
+    const w        = mEl / c.M;
+    // Choose element mass as integer multiple of mEl → compound mass = k · M (clean)
+    const k        = randInt(1, 8);
+    const mElGiven = roundTo(k * mEl, 2);
+    const mCpdRes  = roundTo(k * c.M, 2);
+    return {
+      question: `Jaká hmotnost sloučeniny ${c.formula} (${c.name}) obsahuje ${mElGiven} g prvku ${sym}? M(${c.formula}) = ${c.M} g/mol`,
+      unit: 'g',
+      answer: mCpdRes,
+      formula: 'm(sloučeniny) = m(X) / w(X)',
+      steps: [
+        `Hmotnostní zlomek: w(${sym}) = ${mEl} / ${c.M} = ${roundTo(w, 4)}`,
+        `Vzorec: m(${c.formula}) = m(${sym}) / w(${sym})`,
+        `m(${c.formula}) = ${mElGiven} g / ${roundTo(w, 4)} = ${mCpdRes} g`,
+      ],
+    };
+  }
+
+  // ── Register module ───────────────────────────────────────────────────────
+
+  AppModules.register({
+    id: 'chemistry',
+    name: 'Chemie \u2014 Chemické výpočty',
+    submodules: [
+      {
+        id: 'concentration',
+        name: 'Látková koncentrace',
+        generators: [genConcentrationC, genConcentrationN, genConcentrationV],
+      },
+      {
+        id: 'molarmass',
+        name: 'Molární hmotnost',
+        generators: [genMolarMassM, genMolarMassLittleM, genMolarMassN, genMolarMassMFromMN],
+      },
+      {
+        id: 'elements',
+        name: 'Hmotnost prvků ve sloučeninách',
+        generators: [genElementFraction, genElementMassFromCompound, genCompoundMassFromElement],
+      },
+    ],
+  });
+})();
+
+/* app.js */
+/**
+ * App — wires the UI to QuizEngine and AppModules.
+ */
+const App = (function () {
+  'use strict';
+
+  // ── DOM helpers ────────────────────────────────────────────────────────────
+  function $(id)   { return document.getElementById(id); }
+  function show(id) { $(id).classList.remove('hidden'); }
+  function hide(id) { $(id).classList.add('hidden'); }
+
+  // ── Initialisation ─────────────────────────────────────────────────────────
+  function init() {
+    $('submit-btn').addEventListener('click', handleSubmit);
+    $('answer-input').addEventListener('keydown', e => { if (e.key === 'Enter') handleSubmit(); });
+    $('try-again-btn').addEventListener('click', handleTryAgain);
+    $('show-steps-btn').addEventListener('click', handleShowSteps);
+    $('next-task-btn').addEventListener('click', handleNextTask);
+    $('restart-btn').addEventListener('click', renderModuleSelection);
+    $('formula-toggle').addEventListener('click', revealFormula);
+
+    QuizEngine.on('onTick', renderTimer);
+    QuizEngine.on('onTimeUp', handleTimeUp);
+
+    renderModuleSelection();
+  }
+
+  // ── Module selection screen ────────────────────────────────────────────────
+  function renderModuleSelection() {
+    const list = $('module-list');
+    list.innerHTML = '';
+
+    AppModules.getAll().forEach(mod => {
+      const card = document.createElement('div');
+      card.className = 'module-card';
+
+      const h3 = document.createElement('h3');
+      h3.textContent = mod.name;
+      card.appendChild(h3);
+
+      mod.submodules.forEach(sub => {
+        card.appendChild(makeBtn(sub.name, 'submodule-btn', () => startQuiz(sub.generators)));
+      });
+
+      const allGenerators = mod.submodules.flatMap(s => s.generators);
+      card.appendChild(makeBtn('Všechna témata', 'submodule-btn all-btn', () => startQuiz(allGenerators)));
+
+      list.appendChild(card);
+    });
+
+    show('module-selection');
+    hide('quiz-screen');
+    hide('results-screen');
+  }
+
+  function makeBtn(label, className, onClick) {
+    const btn = document.createElement('button');
+    btn.textContent = label;
+    btn.className   = className;
+    btn.addEventListener('click', onClick);
+    return btn;
+  }
+
+  // ── Quiz flow ──────────────────────────────────────────────────────────────
+  function startQuiz(generators) {
+    QuizEngine.generateTasks(generators);
+    hide('module-selection');
+    show('quiz-screen');
+    hide('results-screen');
+    renderTask();
+  }
+
+  function renderTask() {
+    if (QuizEngine.isFinished()) {
+      showResults();
+      return;
+    }
+
+    const task  = QuizEngine.currentTask();
+    const score = QuizEngine.getScore();
+
+    $('task-info').textContent     = `Úkol ${score.current + 1} / ${score.total}`;
+    $('formula-hint').textContent  = `Vzorec: ${task.formula}`;
+    $('formula-hint').classList.add('hidden');
+    $('formula-toggle').classList.remove('hidden');
+    $('question-text').textContent = task.question;
+    $('unit-display').textContent  = task.unit;
+
+    $('answer-input').value = '';
+    $('error-msg').textContent = '';
+    $('answer-input').focus();
+
+    renderScoreBar(score);
+    hideFeedback();
+    QuizEngine.startTimer();
+  }
+
+  // ── Formula reveal ─────────────────────────────────────────────────────────
+  function revealFormula() {
+    $('formula-toggle').classList.add('hidden');
+    $('formula-hint').classList.remove('hidden');
+  }
+
+  // ── Answer handling ────────────────────────────────────────────────────────
+  function handleSubmit() {
+    const raw   = $('answer-input').value.replace(',', '.').trim();
+    const value = parseFloat(raw);
+
+    if (raw === '' || isNaN(value)) {
+      $('error-msg').textContent = 'Zadejte platné číslo.';
+      return;
+    }
+    $('error-msg').textContent = '';
+
+    QuizEngine.stopTimer();
+    const isCorrect = QuizEngine.submitAnswer(value);
+    renderScoreBar(QuizEngine.getScore());
+
+    if (isCorrect) {
+      showCorrectFeedback();
+    } else {
+      showWrongFeedback();
+    }
+  }
+
+  function handleTryAgain() {
+    hideFeedback();
+    $('answer-input').value = '';
+    $('answer-input').focus();
+    QuizEngine.startTimer();
+  }
+
+  function handleShowSteps() {
+    const task = QuizEngine.currentTask();
+    const el   = $('steps-display');
+
+    el.innerHTML =
+      '<strong>Postup řešení:</strong>' +
+      '<ol>' + task.steps.map(s => `<li>${s}</li>`).join('') + '</ol>' +
+      `<div class="result-line">Výsledek: ${task.answer} ${task.unit}</div>`;
+    el.classList.remove('hidden');
+
+    $('try-again-btn').classList.add('hidden');
+    $('show-steps-btn').classList.add('hidden');
+    $('next-task-btn').classList.remove('hidden');
+  }
+
+  function handleNextTask() {
+    QuizEngine.nextTask();
+    renderTask();
+  }
+
+  function handleTimeUp() {
+    // Mark the task as attempted (wrong) so a later retry cannot earn a point.
+    QuizEngine.submitAnswer(NaN);
+    renderScoreBar(QuizEngine.getScore());
+    showWrongFeedback();
+    $('feedback-message').textContent += ' (Čas vypršel!)';
+  }
+
+  // ── Feedback rendering ─────────────────────────────────────────────────────
+  function showCorrectFeedback() {
+    $('feedback-message').textContent = '✓ Správně!';
+    $('feedback-message').className   = 'feedback-correct';
+    $('try-again-btn').classList.add('hidden');
+    $('show-steps-btn').classList.add('hidden');
+    $('next-task-btn').classList.remove('hidden');
+    $('steps-display').classList.add('hidden');
+    $('feedback').classList.remove('hidden');
+  }
+
+  function showWrongFeedback() {
+    $('feedback-message').textContent = '✗ Špatně!';
+    $('feedback-message').className   = 'feedback-wrong';
+    $('try-again-btn').classList.remove('hidden');
+    $('show-steps-btn').classList.remove('hidden');
+    $('next-task-btn').classList.add('hidden');
+    $('steps-display').classList.add('hidden');
+    $('feedback').classList.remove('hidden');
+  }
+
+  function hideFeedback() {
+    $('feedback').classList.add('hidden');
+    $('steps-display').classList.add('hidden');
+  }
+
+  // ── Timer rendering ────────────────────────────────────────────────────────
+  function renderTimer(timeLeft, total) {
+    const mins = Math.floor(timeLeft / 60);
+    const secs = timeLeft % 60;
+    $('timer-display').textContent = `${mins}:${String(secs).padStart(2, '0')}`;
+
+    const pct  = (timeLeft / total) * 100;
+    const fill = $('timer-fill');
+    fill.style.width = `${pct}%`;
+    fill.className   = pct > 50 ? 'timer-ok' : pct > 20 ? 'timer-warn' : 'timer-low';
+  }
+
+  // ── Score bar ──────────────────────────────────────────────────────────────
+  function renderScoreBar(score) {
+    $('score').textContent = score.score;
+    $('total').textContent = score.total;
+  }
+
+  // ── Results screen ─────────────────────────────────────────────────────────
+  function showResults() {
+    QuizEngine.stopTimer();
+    const score = QuizEngine.getScore();
+    const pct   = Math.round((score.score / score.total) * 100);
+
+    $('final-score').textContent = score.score;
+    $('final-total').textContent = score.total;
+    $('final-pct').textContent   = `${pct} %`;
+
+    hide('quiz-screen');
+    show('results-screen');
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+
+  return { init };
+})();
+
+</script>
+</body>
+</html>
+
